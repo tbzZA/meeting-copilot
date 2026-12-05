@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meeting Copilot — preview</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <script src="app.js"></script>
+  <script>
+    MeetingCopilot.bootPreview({
+      model: "grok-4.20-non-reasoning",
+      hotkey: "Ctrl+Shift+Space",
+      elapsed: 18 * 60 + 16,
+      sessionActive: true,
+      paused: false,
+      muted: false,
+      questionsFrom: "them",
+      llmConfigured: true,
+      saveTranscripts: false,
+      sttModel: "small.en",
+      sttDevice: "cpu",
+      mergeGapS: 2,
+      transcript: [
+        { id: "t2", speaker: "Them", t: 18 * 60 + 2, text: "Can we ship the pilot to 40 customers by November 12?" },
+        { id: "t3", speaker: "Me", t: 18 * 60 + 6, text: "Legal still has the DPA. If they sign this week, we can." },
+        { id: "t4", speaker: "Them", t: 18 * 60 + 11, text: "Then the decision is phased rollout, not a big bang." },
+        { id: "t5", speaker: "Them", t: 18 * 60 + 14, text: "I'll send the revised SOW by Thursday." },
+        { id: "t6", speaker: "Them", t: 18 * 60 + 16, text: "…", partial: true }
+      ],
+      questions: [
+        {
+          id: "q1",
+          speaker: "Them",
+          text: "Can we ship the pilot to 40 customers by November 12?",
+          answer: "",
+          suggestion: "",
+          points: [
+            "Yes if legal signs this week (rollout-plan.md)",
+            "Keep the pilot capped at 40 customers",
+            "Hold the 12 November exit check",
+            "Do not promise a big-bang date. Source: scope.md"
+          ],
+          sources: [{ doc: "rollout-plan.md" }],
+          done: true
+        },
+        {
+          id: "q2",
+          speaker: "Them",
+          text: "What date should we lock for the exit check?",
+          answer: "",
+          suggestion: "",
+          points: [
+            "Keep the 12 November exit check",
+            "Legal sign-off is the gate"
+          ],
+          sources: [],
+          done: true
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

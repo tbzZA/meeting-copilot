@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meeting Copilot</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <script src="app.js"></script>
+  <script>
+    // Tauri injects window.__COPILOT__ after the webview starts. A plain
+    // browser has no window.__TAURI__: boot immediately and use this origin.
+    (function () {
+      function tauriShell() {
+        try {
+          return !!(window.__TAURI__ && window.__TAURI__.event);
+        } catch (err) {
+          return false;
+        }
+      }
+      if (!tauriShell()) {
+        MeetingCopilot.bootLive();
+        return;
+      }
+      var started = Date.now();
+      var timer = setInterval(function () {
+        if (window.__COPILOT__ || Date.now() - started > 1500) {
+          clearInterval(timer);
+          MeetingCopilot.bootLive();
+        }
+      }, 30);
+    })();
+  </script>
+</body>
+</html>

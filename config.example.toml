@@ -1,0 +1,99 @@
+# Meeting Copilot configuration.
+# Copy this file to config.toml. Do not put an API key in this file.
+# The sidecar reads the key only from the XAI_API_KEY environment variable.
+
+# The only LLM model setting. Change this one line to switch models.
+# grok-4.20-non-reasoning is an alias of grok-4.20-0309-non-reasoning
+# (non-reasoning; xAI: industry-leading speed). Docs checked 2026-10-19:
+# https://docs.x.ai/docs/models/grok-4.20-0309-non-reasoning
+model = "grok-4.20-non-reasoning"
+
+[app]
+# Registered by the Tauri shell as a global hotkey. Toggles pause.
+hotkey = "Ctrl+Shift+Space"
+always_on_top = true
+# Transcripts stay in memory unless this is true. Audio is never written.
+save_transcripts = false
+transcripts_dir = "transcripts"
+
+[audio]
+# Whisper rate. Device audio is resampled to this (16 kHz mono float32).
+sample_rate = 16000
+# Capture frame handed to the segmenter. Not the utterance length.
+# `chunk_ms` is accepted as an alias if `frame_ms` is omitted.
+frame_ms = 100
+# RMS below this (int16 scale) is silence for the energy VAD fallback.
+silence_rms = 250
+# Substring match on the WASAPI device name. Empty uses the system default.
+loopback_device = ""
+mic_device = ""
+
+[stt]
+# Local faster-whisper. These sizes are not the LLM.
+# auto: use CUDA when a device is visible. If the model load or the first
+# transcribe fails (missing cublas/cudnn), log it and continue on the CPU
+# model. You do not set CUDA_VISIBLE_DEVICES. cpu or cuda forces that device.
+device = "auto"
+# GPU weights. large-v3-turbo is the default (for example an RTX 5080).
+cuda_model = "large-v3-turbo"
+cpu_model = "small.en"
+# CPU weights. CUDA uses float16 unless cuda_compute_type is set.
+compute_type = "int8"
+cuda_compute_type = "float16"
+# Empty string lets Whisper detect the language (slower). "en" is the fast path.
+language = "en"
+beam_size = 5
+# Endpoint after this much silence. Allowed range is 600–800 ms.
+silence_ms = 700
+# Cut a very long turn here so it is still transcribed as one piece.
+max_utterance_s = 12
+# Same-speaker finals closer than this become one paragraph in the panel.
+merge_gap_s = 3
+# Bias for the Whisper initial prompt, ahead of the recent transcript.
+vocabulary = [
+  "NIST",
+  "LLM",
+  "cyber",
+  "SOC",
+  "SIEM",
+  "ransomware",
+  "phishing",
+  "zero trust",
+  "CVE",
+  "endpoint",
+]
+
+[trigger]
+# Near-duplicate triggers inside this window are dropped.
+debounce_s = 8.0
+# Hard floor between any two suggestions, even if the text differs.
+min_gap_s = 2.0
+# Whose questions open an answer card: "them", "me", or "both".
+# The panel can switch this live. The choice lasts for the session.
+questions_from = "them"
+# Fragments shorter than this do not open a card. "Is..." and "Why?" do not.
+min_words = 5
+# Previous finished utterances sent with the question so a follow-up is complete.
+context_utterances = 2
+# When true, a question from Me is briefed as "help me answer my own question".
+help_with_my_questions = false
+
+[llm]
+# OpenAI-compatible Grok endpoint. The key is XAI_API_KEY, never a config field.
+base_url = "https://api.x.ai/v1"
+temperature = 0.2
+# Room for a one or two sentence answer plus two or three talking points.
+max_tokens = 350
+
+[retrieval]
+# Optional local notes. The top chunks, with file names, go into the prompt
+# so the model can ground the answer. It is told not to mention those names.
+# The panel does not show citation chips.
+enabled = false
+docs_dir = ""
+top_k = 3
+
+[sidecar]
+# Loopback only. The server refuses any other host.
+host = "127.0.0.1"
+port = 8765
